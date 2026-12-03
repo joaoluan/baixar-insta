@@ -10,7 +10,7 @@ Sem link: abre uma janela pedindo o link (é o que o ícone da área de trabalho
 baixar-insta --login: abre o Camoufox na tela para entrar numa conta (secundária!) do Instagram;
 o login fica salvo em ~/.camofox/profiles e o download de perfil passa a pegar todos os posts.
 """
-import glob, json, os, random, re, shutil, subprocess, sys, time, urllib.error, urllib.request, uuid
+import atexit, glob, json, os, random, re, shutil, subprocess, sys, time, urllib.error, urllib.request, uuid
 
 IS_WIN = os.name == "nt"
 API = "http://127.0.0.1:9377"
@@ -56,6 +56,8 @@ def ensure_server():
                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 else:
                     subprocess.run(["systemctl", "--user", "start", "camofox"], check=True)
+                    # subimos o serviço: desligá-lo ao sair libera a RAM quando o job termina
+                    atexit.register(lambda: subprocess.run(["systemctl", "--user", "stop", "camofox"]))
         time.sleep(1)
     raise RuntimeError("o camofox não respondeu (veja: systemctl --user status camofox)")
 
